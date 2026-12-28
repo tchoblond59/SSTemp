@@ -18,6 +18,30 @@ class PluginTest extends TestCase
         parent::tearDown();
     }
 
+    public function testNativeReadingsAndZeroThreshold(): void
+    {
+        $sensor = $this->sensor(\Tchoblond59\SSTemp\SSTempPlugin::TYPE);
+        $widget = $this->widget($sensor);
+        $device = app(\App\Devices\DeviceRegistry::class)->resolve($sensor);
+        $this->assertSame(['temperature' => null, 'humidity' => null], $device->state()->state);
+        $this->message(1, '0');
+        $this->message(0, '-2.5');
+        $this->assertSame(['temperature' => -2.5, 'humidity' => 0.0], $device->state()->state);
+        $this->get('/widgets/temperature/'.$widget->id)->assertOk();
+        $this->post('/update/sstemp/'.$sensor->id, ['temp_lim' => 0, 'mail' => 'alerts@example.test'])->assertRedirect();
+        $config = SSTempConfig::where('sensor_id', $sensor->id)->firstOrFail();
+        $this->assertCount(1, $config->emails);
+        config(['mail.default' => 'array', 'mail.mailers.array' => ['transport' => 'array'], 'mail.from.address' => 'sender@example.test']);
+        $config->sendAlert();
+        $this->assertCount(0, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->message(0, '0');
+        $config->sendAlert();
+        $this->assertCount(1, Mail::mailer()->getSymfonyTransport()->messages());
+        app(\App\Plugins\PluginManager::class)->discover();
+        $this->get('/widgets/temperature/'.$widget->id)->assertForbidden();
+        $this->postJson('/update/sstemp/'.$sensor->id, ['temp_lim' => 12])->assertForbidden();
+    }
+
     public function testAnonymousConfigurationIsProtected(): void
     {
         $this->get('/widget/SSTemp/1')->assertRedirect('/login');
@@ -49,7 +73,7 @@ class PluginTest extends TestCase
     public function testHumidityDoesNotTriggerAlertAndTemperatureEventDoes(): void
     {
         \Illuminate\Support\Facades\Event::fake([\Tchoblond59\SSTemp\Events\SSTempEvent::class]);
-        $sensor = $this->sensor(SSTemp::class);
+        $sensor = $this->sensor(\Tchoblond59\SSTemp\SSTempPlugin::TYPE);
         $settings = new SSTempConfig();
         $settings->forceFill(['sensor_id' => $sensor->id, 'limit' => 30]);
         $settings->save();
