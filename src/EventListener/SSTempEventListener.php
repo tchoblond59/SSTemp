@@ -21,7 +21,7 @@ class SSTempEventListener
 
         $sensor = SSTemp::where('node_address', $message->getNodeId())
             ->where('sensor_address', $message->getChildId())
-            ->whereIn('classname', [SSTempPlugin::TYPE, SSTemp::class, '\\'.SSTemp::class])
+            ->where('device_type', SSTempPlugin::TYPE)
             ->first();
         if (! $sensor) {
             return;

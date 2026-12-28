@@ -21,8 +21,8 @@ class SSTempController extends Controller
     {
         abort_unless(Plugin::isEnabled(SSTempPlugin::ID), 403);
         $devices = app(DeviceRegistry::class);
-        abort_unless($devices->supports($sensor->classname)
-            && $devices->type($sensor->classname) === SSTempPlugin::TYPE, 404);
+        abort_unless($devices->supports($sensor->device_type)
+            && $devices->type($sensor->device_type) === SSTempPlugin::TYPE, 404);
     }
 
     public function legacy(int $id, Request $request)

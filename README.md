@@ -6,10 +6,15 @@ La roue dentée ouvre les moyennes horaires de la semaine, le seuil et les desti
 
 ## Installation et compatibilité
 
-Utiliser LaraHome avec le registre natif, Laravel 13 et [larahome/contracts ^0.1](https://github.com/tchoblond59/LaraHome-Contracts/tree/v0.1.0). Une fois le paquet installé par Composer, appliquer les migrations puis lancer `php artisan larahome:plugins:discover`. Activer le plugin dans **Plugins** et ajouter le capteur au tableau. Le provider enregistre le type et l’alias historique. Ne pas recréer les capteurs existants. Redémarrer le service MQTT après la mise à jour.
+Utiliser LaraHome avec le registre natif, Laravel 13 et [larahome/contracts ^0.2](https://github.com/tchoblond59/LaraHome-Contracts/tree/v0.2.0). Une fois le paquet installé par Composer, appliquer les migrations puis lancer `php artisan larahome:plugins:discover`. Activer le plugin dans **Plugins** et ajouter le capteur au tableau. Le registre utilise le type stable stocké dans `sensors.device_type`.
 
 Le widget lit `sensor_states` et ne propose aucune commande. Les statistiques utilisent `messages`. Les événements PHP restent internes. Les tableaux sont rafraîchis via les canaux privés de LaraHome.
 
 ## Tests
 
 Depuis le dépôt du plugin, exécuter `bash tools/test` après installation des dépendances de LaraHome et construction de son image Docker PHP 8.5. Le script utilise SQLite en mémoire et recherche LaraHome dans le dossier voisin. La variable `LARAHOME_PATH` permet de préciser un autre emplacement.
+
+
+## Version 1.1
+
+Installer depuis le verrou Composer de [LaraHome](https://github.com/tchoblond59/LaraHome) avec Laravel 13 et `larahome/contracts ^0.2`. Sauvegarder la base avant la migration. Pour tester ce dépôt, définir `LARAHOME_PATH` vers la racine de l’hôte installé et lancer `php "$LARAHOME_PATH/vendor/bin/phpunit" -c phpunit.xml` avec PHP 8.5. Le bootstrap donne priorité aux classes de ce dépôt.

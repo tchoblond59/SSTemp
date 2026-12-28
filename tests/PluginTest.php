@@ -49,7 +49,7 @@ class PluginTest extends TestCase
 
     public function testSettingsAreReadOnlyUntilSaved(): void
     {
-        $sensor = $this->sensor(SSTemp::class);
+        $sensor = $this->sensor(\Tchoblond59\SSTemp\SSTempPlugin::TYPE);
         $this->widget($sensor);
         $this->get('/widget/SSTemp/'.$sensor->id)->assertOk()
             ->assertViewHas('page', fn ($page) => $page['component'] === 'DeviceSettings' && $page['props']['config'] === null);
@@ -58,7 +58,7 @@ class PluginTest extends TestCase
 
     public function testTemperatureReadingsAndStatsIgnoreHumidity(): void
     {
-        $sensor = $this->sensor(SSTemp::class);
+        $sensor = $this->sensor(\Tchoblond59\SSTemp\SSTempPlugin::TYPE);
         $this->message(0, '20');
         $this->message(0, '24');
         $this->message(1, '80');
@@ -94,7 +94,7 @@ class PluginTest extends TestCase
 
     public function testThresholdCanBeSavedWithoutEmailBeforeOpeningSettings(): void
     {
-        $sensor = $this->sensor(SSTemp::class);
+        $sensor = $this->sensor(\Tchoblond59\SSTemp\SSTempPlugin::TYPE);
         $this->widget($sensor);
         $this->post('/update/sstemp/'.$sensor->id, ['temp_lim' => 30, 'mail' => ''])->assertStatus(302);
         $this->assertDatabaseHas('sstemp_configs', ['sensor_id' => $sensor->id, 'limit' => 30]);
@@ -103,7 +103,7 @@ class PluginTest extends TestCase
     public function testTemperatureAlertsKeepThirtyMinuteCooldownAndRenderMail()
     {
         Carbon::setTestNow(Carbon::parse('2026-10-22 12:00:00'));
-        $sensor = Sensor::create(['node_address' => 12, 'sensor_address' => 3, 'name' => 'Test temperature', 'classname' => SSTemp::class]);
+        $sensor = Sensor::create(['node_address' => 12, 'sensor_address' => 3, 'name' => 'Test temperature', 'device_type' => \Tchoblond59\SSTemp\SSTempPlugin::TYPE]);
         $message = new Message();
         $message->forceFill(['node_address' => 12, 'sensor_address' => 3, 'command' => 1, 'ack' => 0, 'type' => 0, 'value' => '35']);
         $message->save();

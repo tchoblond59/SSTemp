@@ -4,11 +4,11 @@ namespace Tchoblond59\SSTemp;
 
 use LaraHome\Contracts\Data\PluginDefinition;
 use LaraHome\Contracts\Data\WidgetDefinition;
-use LaraHome\Contracts\Plugins\HasDeviceAliases;
+use LaraHome\Contracts\Plugins\ProvidesSettings;
+use LaraHome\Contracts\Plugins\ProvidesMessageHandlers;
 use LaraHome\Contracts\Widgets\ProvidesWidgets;
-use Tchoblond59\SSTemp\Models\SSTemp;
 
-final class SSTempPlugin implements ProvidesWidgets, HasDeviceAliases
+final class SSTempPlugin implements ProvidesWidgets, ProvidesSettings, ProvidesMessageHandlers
 {
     public const ID = 'tchoblond59/sstemp';
     public const TYPE = self::ID.':temperature';
@@ -23,13 +23,18 @@ final class SSTempPlugin implements ProvidesWidgets, HasDeviceAliases
         return ['temperature' => TemperatureSensor::class];
     }
 
-    public function deviceAliases(): array
-    {
-        return [SSTemp::class => 'temperature'];
-    }
-
     public function widgets(): array
     {
         return [new WidgetDefinition('temperature', 'Température', 'thermometer')];
+    }
+
+    public function settingsRoutes(): array
+    {
+        return ['temperature' => 'settings.'.self::TYPE];
+    }
+
+    public function messageHandlers(): array
+    {
+        return [EventListener\SSTempEventListener::class];
     }
 }
