@@ -23,12 +23,13 @@ class PluginTest extends TestCase
         $this->get('/widget/SSTemp/1')->assertRedirect('/login');
     }
 
-    public function testFirstConfigurationPageCreatesSettingsWithoutHistory(): void
+    public function testSettingsAreReadOnlyUntilSaved(): void
     {
         $sensor = $this->sensor(SSTemp::class);
         $this->widget($sensor);
-        $this->get('/widget/SSTemp/'.$sensor->id)->assertStatus(200);
-        $this->assertDatabaseHas('sstemp_configs', ['sensor_id' => $sensor->id]);
+        $this->get('/widget/SSTemp/'.$sensor->id)->assertOk()
+            ->assertViewHas('page', fn ($page) => $page['component'] === 'DeviceSettings' && $page['props']['config'] === null);
+        $this->assertDatabaseMissing('sstemp_configs', ['sensor_id' => $sensor->id]);
     }
 
     public function testTemperatureReadingsAndStatsIgnoreHumidity(): void
