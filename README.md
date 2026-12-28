@@ -6,7 +6,7 @@ La roue dentée ouvre les moyennes horaires de la semaine, le seuil et les desti
 
 ## Installation et compatibilité
 
-Utiliser LaraHome avec le registre natif, Laravel 13 et [larahome/contracts ^0.2](https://github.com/tchoblond59/LaraHome-Contracts/tree/v0.2.0). Une fois le paquet installé par Composer, appliquer les migrations puis lancer `php artisan larahome:plugins:discover`. Activer le plugin dans **Plugins** et ajouter le capteur au tableau. Le registre utilise le type stable stocké dans `sensors.device_type`.
+Utiliser LaraHome avec le registre natif, Laravel 13 et [larahome/contracts ^0.3](https://github.com/tchoblond59/LaraHome-Contracts/tree/v0.3.0). Une fois le paquet installé par Composer, appliquer les migrations puis lancer `php artisan larahome:plugins:discover`. Activer le plugin dans **Plugins** et ajouter le capteur au tableau. Le registre utilise le type stable stocké dans `sensors.device_type`.
 
 Le widget lit `sensor_states` et ne propose aucune commande. Les statistiques utilisent `messages`. Les événements PHP restent internes. Les tableaux sont rafraîchis via les canaux privés de LaraHome.
 
@@ -15,6 +15,12 @@ Le widget lit `sensor_states` et ne propose aucune commande. Les statistiques ut
 Depuis le dépôt du plugin, exécuter `bash tools/test` après installation des dépendances de LaraHome et construction de son image Docker PHP 8.5. Le script utilise SQLite en mémoire et recherche LaraHome dans le dossier voisin. La variable `LARAHOME_PATH` permet de préciser un autre emplacement.
 
 
-## Version 1.1
+## Version 2.0
 
-Installer depuis le verrou Composer de [LaraHome](https://github.com/tchoblond59/LaraHome) avec Laravel 13 et `larahome/contracts ^0.2`. Sauvegarder la base avant la migration. Pour tester ce dépôt, définir `LARAHOME_PATH` vers la racine de l’hôte installé et lancer `php "$LARAHOME_PATH/vendor/bin/phpunit" -c phpunit.xml` avec PHP 8.5. Le bootstrap donne priorité aux classes de ce dépôt.
+Installer depuis le verrou Composer de [LaraHome](https://github.com/tchoblond59/LaraHome) avec Laravel 13 et `larahome/contracts ^0.3`. Sauvegarder la base avant la migration. Pour tester ce dépôt, définir `LARAHOME_PATH` vers la racine de l’hôte installé et lancer `php "$LARAHOME_PATH/vendor/bin/phpunit" -c phpunit.xml` avec PHP 8.5. Le bootstrap donne priorité aux classes de ce dépôt.
+
+## Interface Vue 3 et Inertia
+
+Le [point d’entrée](resources/js/index.ts) exporte le [widget](resources/js/Widgets/) et la [page de réglages](resources/js/Pages/Settings.vue). Le contrôleur demande `tchoblond59/sstemp::Settings`. L’hôte fournit Vue, Inertia, le SDK et la connexion temps réel.
+
+Après installation ou mise à jour dans LaraHome, lancer `npm ci` et `npm run build` à la racine de l’hôte. Vérifier la page et les commandes en aperçu avant d’activer le matériel. Voir le [guide des plugins](https://github.com/tchoblond59/LaraHome/blob/master/docs/plugins.md) pour le développement local et les tests.

@@ -25,7 +25,7 @@ final class SSTempPlugin implements ProvidesWidgets, ProvidesSettings, ProvidesM
 
     public function widgets(): array
     {
-        return [new WidgetDefinition('temperature', 'Température', 'thermometer')];
+        return [new WidgetDefinition('temperature', 'Température', 'thermometer', stateKey: 'temperature')];
     }
 
     public function settingsRoutes(): array

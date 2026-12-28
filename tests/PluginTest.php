@@ -52,7 +52,7 @@ class PluginTest extends TestCase
         $sensor = $this->sensor(\Tchoblond59\SSTemp\SSTempPlugin::TYPE);
         $this->widget($sensor);
         $this->get('/widget/SSTemp/'.$sensor->id)->assertOk()
-            ->assertViewHas('page', fn ($page) => $page['component'] === 'DeviceSettings' && $page['props']['config'] === null);
+            ->assertViewHas('page', fn ($page) => $page['component'] === 'tchoblond59/sstemp::Settings' && $page['props']['config'] === null);
         $this->assertDatabaseMissing('sstemp_configs', ['sensor_id' => $sensor->id]);
     }
 

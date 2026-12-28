@@ -45,7 +45,7 @@ class SSTempController extends Controller
         $this->authorize('show', $widget->dashboard);
         $this->checkSensor($widget->sensor);
 
-        return Inertia::render('DeviceSettings', $this->temperature($widget->sensor) + [
+        return Inertia::render('tchoblond59/sstemp::Settings', $this->temperature($widget->sensor) + [
             'kind' => 'temperature',
             'widget' => $widget->only('id', 'sensor_id', 'name', 'dashboard_id'),
         ]);
