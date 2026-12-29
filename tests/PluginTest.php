@@ -129,4 +129,14 @@ class PluginTest extends TestCase
         $this->assertCount(2, Mail::mailer()->getSymfonyTransport()->messages());
     }
 
+
+    public function testFrameDescriptionRequiresASetMessage(): void
+    {
+        $plugin = new \Tchoblond59\SSTemp\SSTempPlugin();
+        $frame = fn (int $command) => new \LaraHome\Contracts\Messages\MessageFrame(
+            1, 2, $command, 0, 0, '0', $plugin::TYPE
+        );
+        self::assertSame('Température de 0 °C', $plugin->describeMessage($frame(1))?->title);
+        self::assertNull($plugin->describeMessage($frame(2)));
+    }
 }
